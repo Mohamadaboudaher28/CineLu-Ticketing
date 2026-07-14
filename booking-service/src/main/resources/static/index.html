@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>CineLU Tickets</title>
+
+    <link
+            rel="stylesheet"
+            href="/styles.css"
+    >
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-content">
+        <div>
+            <p class="brand-label">CineLU</p>
+            <h1>Cinema Ticket Booking</h1>
+        </div>
+
+        <div class="service-status">
+            <span
+                    id="serviceStatusDot"
+                    class="status-dot"
+            ></span>
+
+            <span id="serviceStatusText">
+                Checking service
+            </span>
+        </div>
+    </div>
+</header>
+
+<main class="page-container">
+
+    <section class="booking-layout">
+
+        <div class="main-column">
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="step-label">Step 1</p>
+                        <h2>Select a movie</h2>
+                    </div>
+                </div>
+
+                <div
+                        id="movieList"
+                        class="movie-list"
+                >
+                    <button
+                            class="movie-card selected"
+                            type="button"
+                            data-screening-id="last-horizon-1830"
+                            data-title="The Last Horizon"
+                            data-genre="Science Fiction"
+                            data-showtime="6:30 PM"
+                            data-hall="Hall 1"
+                    >
+                        <span class="movie-category">
+                            Science Fiction
+                        </span>
+
+                        <strong>The Last Horizon</strong>
+
+                        <span>Today · 6:30 PM · Hall 1</span>
+                    </button>
+
+                    <button
+                            class="movie-card"
+                            type="button"
+                            data-screening-id="summer-beirut-2015"
+                            data-title="A Summer in Beirut"
+                            data-genre="Drama"
+                            data-showtime="8:15 PM"
+                            data-hall="Hall 2"
+                    >
+                        <span class="movie-category">
+                            Drama
+                        </span>
+
+                        <strong>A Summer in Beirut</strong>
+
+                        <span>Today · 8:15 PM · Hall 2</span>
+                    </button>
+
+                    <button
+                            class="movie-card"
+                            type="button"
+                            data-screening-id="midnight-evidence-2200"
+                            data-title="Midnight Evidence"
+                            data-genre="Crime Thriller"
+                            data-showtime="10:00 PM"
+                            data-hall="Hall 3"
+                    >
+                        <span class="movie-category">
+                            Crime Thriller
+                        </span>
+
+                        <strong>Midnight Evidence</strong>
+
+                        <span>Today · 10:00 PM · Hall 3</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-heading seat-heading">
+                    <div>
+                        <p class="step-label">Step 2</p>
+                        <h2>Select one or more seats</h2>
+                    </div>
+
+                    <button
+                            id="refreshSeatsButton"
+                            class="text-button"
+                            type="button"
+                    >
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="screen">
+                    SCREEN
+                </div>
+
+                <div
+                        id="seatGrid"
+                        class="seat-grid"
+                        aria-label="Cinema seats"
+                ></div>
+
+                <div class="seat-legend">
+                    <div>
+                        <span class="legend-box available"></span>
+                        Available
+                    </div>
+
+                    <div>
+                        <span class="legend-box selected"></span>
+                        Selected
+                    </div>
+
+                    <div>
+                        <span class="legend-box locked"></span>
+                        Temporarily held
+                    </div>
+
+                    <div>
+                        <span class="legend-box sold"></span>
+                        Sold
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="step-label">Step 3</p>
+                        <h2>Customer and payment</h2>
+                    </div>
+                </div>
+
+                <form
+                        id="checkoutForm"
+                        novalidate
+                >
+                    <div class="form-grid">
+
+                        <div class="field field-wide">
+                            <label for="customerName">
+                                Full name
+                            </label>
+
+                            <input
+                                    id="customerName"
+                                    name="customerName"
+                                    type="text"
+                                    autocomplete="name"
+                                    placeholder="Enter your full name"
+                                    required
+                            >
+                        </div>
+
+                        <div class="field field-wide">
+                            <label for="cardNumber">
+                                Test card number
+                            </label>
+
+                            <input
+                                    id="cardNumber"
+                                    name="cardNumber"
+                                    type="text"
+                                    inputmode="numeric"
+                                    autocomplete="cc-number"
+                                    maxlength="19"
+                                    placeholder="4242 4242 4242 4242"
+                                    required
+                            >
+
+                            <small>
+                                A card ending in 0000 simulates a decline.
+                                Full card details are not sent to the backend.
+                            </small>
+                        </div>
+
+                        <div class="field">
+                            <label for="expiryDate">
+                                Expiry
+                            </label>
+
+                            <input
+                                    id="expiryDate"
+                                    name="expiryDate"
+                                    type="text"
+                                    inputmode="numeric"
+                                    autocomplete="cc-exp"
+                                    maxlength="5"
+                                    placeholder="MM/YY"
+                                    required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="securityCode">
+                                Security code
+                            </label>
+
+                            <input
+                                    id="securityCode"
+                                    name="securityCode"
+                                    type="password"
+                                    inputmode="numeric"
+                                    autocomplete="cc-csc"
+                                    maxlength="4"
+                                    placeholder="CVV"
+                                    required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div
+                            id="formMessage"
+                            class="form-message hidden"
+                            role="alert"
+                    ></div>
+
+                    <button
+                            id="payButton"
+                            class="primary-button"
+                            type="submit"
+                    >
+                        Select seats to continue
+                    </button>
+                </form>
+            </section>
+
+        </div>
+
+        <aside class="summary-column">
+
+            <section class="summary-card">
+                <p class="summary-label">Your booking</p>
+
+                <h2 id="summaryMovie">
+                    The Last Horizon
+                </h2>
+
+                <dl class="summary-details">
+                    <div>
+                        <dt>Genre</dt>
+                        <dd id="summaryGenre">
+                            Science Fiction
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Showtime</dt>
+                        <dd id="summaryShowtime">
+                            Today · 6:30 PM
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Hall</dt>
+                        <dd id="summaryHall">
+                            Hall 1
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Seats</dt>
+                        <dd id="summarySeats">
+                            Not selected
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Quantity</dt>
+                        <dd id="summaryQuantity">
+                            0 tickets
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Price per seat</dt>
+                        <dd>$10.00</dd>
+                    </div>
+                </dl>
+
+                <div class="summary-total">
+                    <span>Estimated total</span>
+
+                    <strong id="summaryTotal">
+                        $0.00
+                    </strong>
+                </div>
+            </section>
+
+            <section
+                    id="ticketCard"
+                    class="ticket-card hidden"
+            >
+                <div class="ticket-status">
+                    <span class="ticket-check">✓</span>
+
+                    <div>
+                        <p>Payment approved</p>
+                        <h2>Tickets confirmed</h2>
+                    </div>
+                </div>
+
+                <div class="ticket-divider"></div>
+
+                <dl class="ticket-details">
+                    <div>
+                        <dt>Movie</dt>
+                        <dd id="ticketMovie"></dd>
+                    </div>
+
+                    <div>
+                        <dt>Showtime</dt>
+                        <dd id="ticketShowtime"></dd>
+                    </div>
+
+                    <div>
+                        <dt>Hall</dt>
+                        <dd id="ticketHall"></dd>
+                    </div>
+
+                    <div>
+                        <dt>Seats</dt>
+                        <dd id="ticketSeats"></dd>
+                    </div>
+
+                    <div>
+                        <dt>Tickets</dt>
+                        <dd id="ticketQuantity"></dd>
+                    </div>
+
+                    <div>
+                        <dt>Customer</dt>
+                        <dd id="ticketCustomer"></dd>
+                    </div>
+
+                    <div>
+                        <dt>Total paid</dt>
+                        <dd id="ticketTotal"></dd>
+                    </div>
+
+                    <div>
+                        <dt>Payment</dt>
+                        <dd id="ticketPayment"></dd>
+                    </div>
+
+                    <div>
+                        <dt>Payment reference</dt>
+                        <dd id="ticketReference"></dd>
+                    </div>
+                </dl>
+
+                <p class="ticket-note">
+                    Please present this confirmation at the cinema entrance.
+                </p>
+            </section>
+
+        </aside>
+
+    </section>
+
+</main>
+
+<script src="/app.js"></script>
+
+</body>
+</html>

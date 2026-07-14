@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>CineLU Concurrency Demo</title>
+
+    <style>
+        :root {
+            --background: #f4f5f7;
+            --surface: #ffffff;
+            --surface-soft: #f8f9fa;
+            --border: #dfe3e8;
+            --text: #172033;
+            --muted: #697386;
+            --primary: #172033;
+            --primary-hover: #27334a;
+            --success: #206a4b;
+            --danger: #9c2f35;
+            --warning: #896b2f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            background: var(--background);
+            font-family:
+                    Inter,
+                    -apple-system,
+                    BlinkMacSystemFont,
+                    "Segoe UI",
+                    sans-serif;
+        }
+
+        .page-header {
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .header-content {
+            width: min(900px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 22px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand-label {
+            margin: 0 0 5px;
+            color: var(--muted);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.45rem;
+        }
+
+        .back-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: var(--text);
+        }
+
+        .page-container {
+            width: min(900px, calc(100% - 32px));
+            margin: 36px auto 60px;
+        }
+
+        .demo-card {
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+            box-shadow:
+                    0 12px 30px
+                    rgba(23, 32, 51, 0.08);
+        }
+
+        .section-label {
+            margin: 0 0 7px;
+            color: var(--muted);
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .demo-title {
+            margin: 0;
+            font-size: 1.65rem;
+        }
+
+        .description {
+            max-width: 720px;
+            margin: 14px 0 26px;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .configuration {
+            margin-bottom: 22px;
+            display: grid;
+            grid-template-columns:
+                    repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .configuration-item {
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-soft);
+        }
+
+        .configuration-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        .configuration-item strong {
+            display: block;
+            margin-top: 6px;
+            font-size: 0.98rem;
+        }
+
+        .primary-button {
+            width: 100%;
+            min-height: 52px;
+            border: 0;
+            border-radius: 9px;
+            color: #ffffff;
+            background: var(--primary);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .primary-button:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .primary-button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+
+        .status-message {
+            margin: 20px 0 0;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            background: var(--surface-soft);
+            line-height: 1.5;
+        }
+
+        .results {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns:
+                    repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .result-card {
+            padding: 17px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+        }
+
+        .result-card span {
+            display: block;
+            min-height: 38px;
+            color: var(--muted);
+            font-size: 0.82rem;
+            line-height: 1.4;
+        }
+
+        .result-card strong {
+            display: block;
+            margin-top: 8px;
+            font-size: 1.6rem;
+        }
+
+        .result-card.success strong {
+            color: var(--success);
+        }
+
+        .result-card.danger strong {
+            color: var(--danger);
+        }
+
+        .result-card.warning strong {
+            color: var(--warning);
+        }
+
+        .final-result {
+            margin-top: 18px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-soft);
+        }
+
+        .final-result-row {
+            padding: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .final-result-row:last-child {
+            border-bottom: 0;
+        }
+
+        .final-result-row span {
+            color: var(--muted);
+        }
+
+        .correct-result {
+            margin-top: 20px;
+            padding: 16px;
+            border: 1px solid rgba(32, 106, 75, 0.3);
+            border-radius: 10px;
+            color: var(--success);
+            background: rgba(32, 106, 75, 0.06);
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .incorrect-result {
+            margin-top: 20px;
+            padding: 16px;
+            border: 1px solid rgba(156, 47, 53, 0.3);
+            border-radius: 10px;
+            color: var(--danger);
+            background: rgba(156, 47, 53, 0.06);
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .note {
+            margin: 22px 0 0;
+            color: var(--muted);
+            font-size: 0.82rem;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 760px) {
+            .configuration {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .results {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .header-content {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .demo-card {
+                padding: 22px;
+            }
+
+            .configuration,
+            .results {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="page-header">
+    <div class="header-content">
+        <div>
+            <p class="brand-label">CineLU Evidence</p>
+            <h1>Concurrency Demonstration</h1>
+        </div>
+
+        <a
+                class="back-link"
+                href="/"
+        >
+            Return to booking
+        </a>
+    </div>
+</header>
+
+<main class="page-container">
+
+    <section class="demo-card">
+
+        <p class="section-label">
+            Live backend test
+        </p>
+
+        <h2 class="demo-title">
+            100-customer seat race
+        </h2>
+
+        <p class="description">
+            This page sends 100 real HTTP reservation requests
+            for the same movie and seat. The correct result is
+            exactly one successful reservation and zero double
+            bookings.
+        </p>
+
+        <section class="configuration">
+            <div class="configuration-item">
+                <span>Movie</span>
+                <strong>Midnight Evidence</strong>
+            </div>
+
+            <div class="configuration-item">
+                <span>Screening</span>
+                <strong>10:00 PM · Hall 3</strong>
+            </div>
+
+            <div class="configuration-item">
+                <span>Target seat</span>
+                <strong>C5</strong>
+            </div>
+
+            <div class="configuration-item">
+                <span>Concurrent customers</span>
+                <strong>100</strong>
+            </div>
+        </section>
+
+        <button
+                id="runButton"
+                class="primary-button"
+                type="button"
+        >
+            Run 100-customer race
+        </button>
+
+        <p
+                id="statusMessage"
+                class="status-message hidden"
+        ></p>
+
+        <section
+                id="results"
+                class="results hidden"
+        >
+            <div class="result-card">
+                <span>Requests submitted</span>
+                <strong id="submittedResult">0</strong>
+            </div>
+
+            <div class="result-card success">
+                <span>Successful reservations</span>
+                <strong id="successfulResult">0</strong>
+            </div>
+
+            <div class="result-card">
+                <span>Seat conflicts — HTTP 409</span>
+                <strong id="conflictResult">0</strong>
+            </div>
+
+            <div class="result-card warning">
+                <span>Overload rejections — HTTP 429</span>
+                <strong id="rejectedResult">0</strong>
+            </div>
+
+            <div class="result-card">
+                <span>Other safe failures</span>
+                <strong id="otherFailureResult">0</strong>
+            </div>
+
+            <div class="result-card danger">
+                <span>Double bookings</span>
+                <strong id="doubleBookingResult">0</strong>
+            </div>
+        </section>
+
+        <section
+                id="finalResult"
+                class="final-result hidden"
+        >
+            <div class="final-result-row">
+                <span>Final seat state</span>
+                <strong id="finalStateResult">
+                    Unknown
+                </strong>
+            </div>
+
+            <div class="final-result-row">
+                <span>Total safe unsuccessful requests</span>
+                <strong id="safeFailureResult">
+                    0
+                </strong>
+            </div>
+
+            <div class="final-result-row">
+                <span>Correct concurrency guarantee</span>
+                <strong id="guaranteeResult">
+                    Not evaluated
+                </strong>
+            </div>
+        </section>
+
+        <div
+                id="correctMessage"
+                class="correct-result hidden"
+        >
+            Correct result: exactly one customer reserved C5,
+            while all other requests failed safely. Double
+            bookings: zero.
+        </div>
+
+        <div
+                id="incorrectMessage"
+                class="incorrect-result hidden"
+        >
+            The expected result was not obtained. Restart the
+            booking service to reset the seat inventory, then
+            run the demonstration once more.
+        </div>
+
+        <p class="note">
+            Run this test only once during the final recording.
+            After one customer reserves C5, a second run would
+            correctly produce zero new successful reservations.
+        </p>
+
+    </section>
+
+</main>
+
+<script>
+    "use strict";
+
+    const REQUEST_COUNT = 100;
+
+    const TARGET_SCREENING =
+        "midnight-evidence-2200";
+
+    const TARGET_SEAT =
+        "C5";
+
+    const runButton =
+        document.getElementById(
+            "runButton"
+        );
+
+    const statusMessage =
+        document.getElementById(
+            "statusMessage"
+        );
+
+    const results =
+        document.getElementById(
+            "results"
+        );
+
+    const finalResult =
+        document.getElementById(
+            "finalResult"
+        );
+
+    const correctMessage =
+        document.getElementById(
+            "correctMessage"
+        );
+
+    const incorrectMessage =
+        document.getElementById(
+            "incorrectMessage"
+        );
+
+    runButton.addEventListener(
+        "click",
+        runConcurrencyRace
+    );
+
+    async function runConcurrencyRace() {
+        setRunningState(true);
+
+        hidePreviousResults();
+
+        showStatus(
+            "Launching 100 real HTTP reservation "
+            + "requests for Midnight Evidence, seat C5..."
+        );
+
+        try {
+            /*
+             * All promises are created immediately.
+             * We do not await one request before
+             * starting the next request.
+             */
+            const requests =
+                Array.from(
+                    {length: REQUEST_COUNT},
+                    (_, index) =>
+                        sendReservationRequest(
+                            index + 1
+                        )
+                );
+
+            const outcomes =
+                await Promise.all(
+                    requests
+                );
+
+            const successful =
+                countOutcomes(
+                    outcomes,
+                    "SUCCESS"
+                );
+
+            const conflicts =
+                countOutcomes(
+                    outcomes,
+                    "CONFLICT"
+                );
+
+            const rejected =
+                countOutcomes(
+                    outcomes,
+                    "REJECTED"
+                );
+
+            const otherFailures =
+                countOutcomes(
+                    outcomes,
+                    "OTHER_FAILURE"
+                );
+
+            const doubleBookings =
+                Math.max(
+                    0,
+                    successful - 1
+                );
+
+            const safeFailures =
+                conflicts
+                + rejected
+                + otherFailures;
+
+            const finalSeatState =
+                await loadFinalSeatState();
+
+            displayResults({
+                successful,
+                conflicts,
+                rejected,
+                otherFailures,
+                doubleBookings,
+                safeFailures,
+                finalSeatState
+            });
+
+            const correct =
+                successful === 1
+                && doubleBookings === 0
+                && safeFailures === 99
+                && finalSeatState === "LOCKED";
+
+            if (correct) {
+                showStatus(
+                    "The concurrency race completed successfully."
+                );
+
+                correctMessage.classList.remove(
+                    "hidden"
+                );
+
+                document.getElementById(
+                    "guaranteeResult"
+                ).textContent =
+                    "PASSED";
+
+            } else {
+                showStatus(
+                    "The race completed, but the expected "
+                    + "first-run result was not obtained."
+                );
+
+                incorrectMessage.classList.remove(
+                    "hidden"
+                );
+
+                document.getElementById(
+                    "guaranteeResult"
+                ).textContent =
+                    "REVIEW";
+            }
+
+        } catch (error) {
+            showStatus(
+                "The demonstration could not complete: "
+                + safeErrorMessage(error)
+            );
+
+            incorrectMessage.classList.remove(
+                "hidden"
+            );
+
+        } finally {
+            setRunningState(false);
+        }
+    }
+
+    async function sendReservationRequest(
+        customerNumber
+    ) {
+        try {
+            const response = await fetch(
+                "/api/bookings/reserve",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json",
+
+                        "Accept":
+                            "application/json",
+
+                        "X-Demo-Customer":
+                            String(customerNumber)
+                    },
+
+                    body: JSON.stringify({
+                        screeningId:
+                        TARGET_SCREENING,
+
+                        seatIds: [
+                            TARGET_SEAT
+                        ]
+                    })
+                }
+            );
+
+            if (response.status === 201) {
+                return {
+                    type: "SUCCESS",
+                    status: response.status
+                };
+            }
+
+            if (response.status === 409) {
+                return {
+                    type: "CONFLICT",
+                    status: response.status
+                };
+            }
+
+            if (response.status === 429) {
+                return {
+                    type: "REJECTED",
+                    status: response.status
+                };
+            }
+
+            return {
+                type: "OTHER_FAILURE",
+                status: response.status
+            };
+
+        } catch (error) {
+            return {
+                type: "OTHER_FAILURE",
+                status: 0
+            };
+        }
+    }
+
+    async function loadFinalSeatState() {
+        const url =
+            "/api/seats?screeningId="
+            + encodeURIComponent(
+                TARGET_SCREENING
+            );
+
+        const response = await fetch(
+            url,
+            {
+                method: "GET",
+
+                headers: {
+                    "Accept":
+                        "application/json"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            return "UNAVAILABLE";
+        }
+
+        const seats =
+            await response.json();
+
+        const targetSeat =
+            seats.find(
+                seat =>
+                    seat.seatId
+                    === TARGET_SEAT
+            );
+
+        return targetSeat?.state
+            ?? "UNKNOWN";
+    }
+
+    function countOutcomes(
+        outcomes,
+        expectedType
+    ) {
+        return outcomes.filter(
+            outcome =>
+                outcome.type
+                === expectedType
+        ).length;
+    }
+
+    function displayResults(values) {
+        document.getElementById(
+            "submittedResult"
+        ).textContent =
+            REQUEST_COUNT;
+
+        document.getElementById(
+            "successfulResult"
+        ).textContent =
+            values.successful;
+
+        document.getElementById(
+            "conflictResult"
+        ).textContent =
+            values.conflicts;
+
+        document.getElementById(
+            "rejectedResult"
+        ).textContent =
+            values.rejected;
+
+        document.getElementById(
+            "otherFailureResult"
+        ).textContent =
+            values.otherFailures;
+
+        document.getElementById(
+            "doubleBookingResult"
+        ).textContent =
+            values.doubleBookings;
+
+        document.getElementById(
+            "finalStateResult"
+        ).textContent =
+            values.finalSeatState;
+
+        document.getElementById(
+            "safeFailureResult"
+        ).textContent =
+            values.safeFailures;
+
+        results.classList.remove(
+            "hidden"
+        );
+
+        finalResult.classList.remove(
+            "hidden"
+        );
+    }
+
+    function hidePreviousResults() {
+        results.classList.add(
+            "hidden"
+        );
+
+        finalResult.classList.add(
+            "hidden"
+        );
+
+        correctMessage.classList.add(
+            "hidden"
+        );
+
+        incorrectMessage.classList.add(
+            "hidden"
+        );
+    }
+
+    function showStatus(message) {
+        statusMessage.textContent =
+            message;
+
+        statusMessage.classList.remove(
+            "hidden"
+        );
+    }
+
+    function setRunningState(running) {
+        runButton.disabled =
+            running;
+
+        runButton.textContent =
+            running
+                ? "Running 100 concurrent requests..."
+                : "Run 100-customer race";
+    }
+
+    function safeErrorMessage(error) {
+        if (
+            error
+            && error.message
+        ) {
+            return error.message;
+        }
+
+        return "Unknown error";
+    }
+</script>
+
+</body>
+</html>

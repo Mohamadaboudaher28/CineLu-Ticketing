@@ -1,0 +1,4 @@
+rootProject.name = 'CineLu-Ticketing'
+
+include 'booking-service'
+include 'payment-service'
